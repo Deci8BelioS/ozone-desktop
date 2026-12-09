@@ -15,11 +15,11 @@ mod storage;
 use design::{Icon, Palette, CONTROL_HEIGHT, INSPECTOR_WIDTH, SIDEBAR_WIDTH};
 use device::{Backend, Connection, Scope as Apply, Transfer};
 use gpui::{
-    div, prelude::*, px, rgb, size, Animation, AnimationExt, App, Application, Bounds, Context,
-    Div, Entity, SharedString, Window, WindowBounds, WindowOptions,
+    div, prelude::*, px, rgb, size, Animation, AnimationExt, App, Bounds, Context, Div, Entity,
+    SharedString, Window, WindowBounds, WindowOptions,
 };
 use gpui_component::{
-    input::{Input, InputEvent, InputState},
+    input::{Input, InputEvent, InputState, TextareaState},
     select::{SearchableVec, Select, SelectEvent, SelectItem, SelectState},
     IndexPath, Root, Sizable, StyledExt, Theme, ThemeMode,
 };
@@ -43,7 +43,7 @@ fn main() {
             return;
         }
     };
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         gpui_component::init(cx);
         let bounds = Bounds::centered(None, size(px(1280.), px(810.)), cx);
         let result = cx.open_window(
@@ -67,12 +67,15 @@ fn main() {
                 cx.new(|cx| Root::new(view, window, cx))
             },
         );
-        if let Err(error) = result {
-            eprintln!("{error}");
-            cx.quit();
-        } else {
-            cx.activate(true);
-        }
+        cx.spawn(async move |cx| {
+            if let Err(error) = result.await {
+                eprintln!("{error}");
+                cx.update(|cx| cx.quit());
+            } else {
+                cx.update(|cx| cx.activate(true));
+            }
+        })
+        .detach();
     });
 }
 
@@ -138,8 +141,8 @@ struct Desktop {
     _subscriptions: Vec<gpui::Subscription>,
     base: Entity<InputState>,
     slot: Entity<InputState>,
-    bindings: Entity<InputState>,
-    macros: Entity<InputState>,
+    bindings: Entity<TextareaState>,
+    macros: Entity<TextareaState>,
     library: Library,
     profile_name: Entity<InputState>,
     backend: Backend,
@@ -227,14 +230,12 @@ impl Desktop {
             cx.new(|cx| InputState::new(window, cx).default_value(draft.color[index].to_string()))
         });
         let bindings = cx.new(|cx| {
-            InputState::new(window, cx)
-                .multi_line()
+            TextareaState::new(window, cx)
                 .rows(6)
                 .default_value(serde_json::to_string_pretty(&draft.bindings).unwrap_or_default())
         });
         let macros = cx.new(|cx| {
-            InputState::new(window, cx)
-                .multi_line()
+            TextareaState::new(window, cx)
                 .rows(8)
                 .default_value(serde_json::to_string_pretty(&draft.macros).unwrap_or_default())
         });

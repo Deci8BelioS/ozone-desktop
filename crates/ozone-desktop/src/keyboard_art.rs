@@ -402,7 +402,7 @@ fn shadow(
     hue: u32,
     opacity: f32,
 ) {
-    window.paint_shadows(
+    window.paint_drop_shadows(
         bounds,
         Corners::all(px(radius)),
         &[BoxShadow {
@@ -410,6 +410,7 @@ fn shadow(
             offset: point(px(0.), px(0.)),
             blur_radius: px(blur),
             spread_radius: px(spread),
+            inset: false,
         }],
     );
 }

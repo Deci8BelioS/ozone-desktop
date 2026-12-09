@@ -46,7 +46,7 @@ impl Desktop {
                             div().absolute().right_0().top_full().child(
                                 gpui::deferred(
                                     gpui::anchored()
-                                        .anchor(gpui::Corner::TopRight)
+                                        .anchor(gpui::Anchor::TopRight)
                                         .snap_to_window_with_margin(px(8.))
                                         .child(self.profile_choices(cx)),
                                 )
@@ -371,14 +371,18 @@ impl Desktop {
                                 .w_full()
                                 .placeholder(l.effect(effect).to_owned())
                                 .search_placeholder(l.translate("Search effects…").to_owned())
-                                .empty(
-                                    div()
-                                        .px_3()
-                                        .py_2()
-                                        .text_sm()
-                                        .text_color(rgb(p.muted))
-                                        .child(l.translate("No matching effects").to_owned()),
-                                )
+                                .empty({
+                                    let label = l.translate("No matching effects").to_owned();
+                                    let color = rgb(p.muted);
+                                    move |_, _| {
+                                        div()
+                                            .px_3()
+                                            .py_2()
+                                            .text_sm()
+                                            .text_color(color)
+                                            .child(label.clone())
+                                    }
+                                })
                                 .disabled(locked),
                         )
                         .child(
@@ -811,42 +815,50 @@ impl Desktop {
                 ),
             );
         if self.page == Page::Macros {
-            panel.child(Input::new(&self.macros))
+            panel.child(gpui_component::input::Textarea::new(&self.macros))
         } else {
-            panel.child(Input::new(&self.bindings)).child(
-                div()
-                    .flex()
-                    .flex_wrap()
-                    .gap_2()
-                    .child(self.button(
-                        "game",
-                        l.text(Text::GameMode),
-                        self.draft.game.enabled,
-                        cx,
-                        |this, _, _| this.draft.game.enabled = !this.draft.game.enabled,
-                    ))
-                    .child(self.button(
-                        "alt-tab",
-                        "Alt+Tab",
-                        self.draft.game.block_alt_tab,
-                        cx,
-                        |this, _, _| this.draft.game.block_alt_tab = !this.draft.game.block_alt_tab,
-                    ))
-                    .child(self.button(
-                        "alt-f4",
-                        "Alt+F4",
-                        self.draft.game.block_alt_f4,
-                        cx,
-                        |this, _, _| this.draft.game.block_alt_f4 = !this.draft.game.block_alt_f4,
-                    ))
-                    .child(self.button(
-                        "win",
-                        "Windows",
-                        self.draft.game.block_windows,
-                        cx,
-                        |this, _, _| this.draft.game.block_windows = !this.draft.game.block_windows,
-                    )),
-            )
+            panel
+                .child(gpui_component::input::Textarea::new(&self.bindings))
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .gap_2()
+                        .child(self.button(
+                            "game",
+                            l.text(Text::GameMode),
+                            self.draft.game.enabled,
+                            cx,
+                            |this, _, _| this.draft.game.enabled = !this.draft.game.enabled,
+                        ))
+                        .child(self.button(
+                            "alt-tab",
+                            "Alt+Tab",
+                            self.draft.game.block_alt_tab,
+                            cx,
+                            |this, _, _| {
+                                this.draft.game.block_alt_tab = !this.draft.game.block_alt_tab
+                            },
+                        ))
+                        .child(self.button(
+                            "alt-f4",
+                            "Alt+F4",
+                            self.draft.game.block_alt_f4,
+                            cx,
+                            |this, _, _| {
+                                this.draft.game.block_alt_f4 = !this.draft.game.block_alt_f4
+                            },
+                        ))
+                        .child(self.button(
+                            "win",
+                            "Windows",
+                            self.draft.game.block_windows,
+                            cx,
+                            |this, _, _| {
+                                this.draft.game.block_windows = !this.draft.game.block_windows
+                            },
+                        )),
+                )
         }
     }
 
