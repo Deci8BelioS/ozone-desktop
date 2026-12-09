@@ -1,0 +1,8 @@
+/target/
+/dist/
+/captures/
+/software-original/
+/ozone.json
+*.pcap
+*.pcapng
+*.pml
