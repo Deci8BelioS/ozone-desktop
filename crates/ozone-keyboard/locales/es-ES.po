@@ -1,0 +1,515 @@
+# Copy this catalog to <language-code>.po and edit only msgstr and the header.
+# Preserve named placeholders such as {detail} and {command}.
+msgid ""
+msgstr ""
+"Language: es-ES\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Lighting"
+msgstr "Iluminación"
+
+msgid "Effect"
+msgstr "Efecto"
+
+msgid "Colour"
+msgstr "Color"
+
+msgid "Per-key colour"
+msgstr "Color por tecla"
+
+msgid "Multicolour"
+msgstr "Multicolor"
+
+msgid "Brightness"
+msgstr "Brillo"
+
+msgid "Speed"
+msgstr "Velocidad"
+
+msgid "Direction"
+msgstr "Dirección"
+
+msgid "Key mappings"
+msgstr "Reasignaciones"
+
+msgid "Macros"
+msgstr "Macros"
+
+msgid "Game mode"
+msgstr "Modo de juego"
+
+msgid "Profiles"
+msgstr "Perfiles"
+
+msgid "Open profile"
+msgstr "Abrir perfil"
+
+msgid "Save profile"
+msgstr "Guardar perfil"
+
+msgid "Apply lighting"
+msgstr "Aplicar iluminación"
+
+msgid "Apply profile"
+msgstr "Aplicar perfil"
+
+msgid "Changes may persist after disconnecting the keyboard."
+msgstr "Los cambios pueden conservarse al desconectar el teclado."
+
+msgid "Data acknowledged by keyboard."
+msgstr "Datos confirmados por el teclado."
+
+msgid "No Ozone keyboard found."
+msgstr "No se ha encontrado el teclado Ozone."
+
+msgid "Static"
+msgstr "Color fijo"
+
+msgid "Light up on press"
+msgstr "Iluminar al pulsar"
+
+msgid "Go dark on press"
+msgstr "Apagar al pulsar"
+
+msgid "Sparkle"
+msgstr "Destellos"
+
+msgid "Rain"
+msgstr "Lluvia"
+
+msgid "Colours"
+msgstr "Multicolor"
+
+msgid "Breathing"
+msgstr "Respiración"
+
+msgid "Spectrum"
+msgstr "Espectro"
+
+msgid "Centre wave"
+msgstr "Onda desde el centro"
+
+msgid "Vertical wave"
+msgstr "Onda vertical"
+
+msgid "Horizontal wave"
+msgstr "Onda horizontal"
+
+msgid "Rotating"
+msgstr "Giro"
+
+msgid "Explosion"
+msgstr "Explosión"
+
+msgid "Start"
+msgstr "Arranque"
+
+msgid "Ripple"
+msgstr "Ondas concéntricas"
+
+msgid "Snake"
+msgstr "Serpiente"
+
+msgid "Pulse"
+msgstr "Pulso"
+
+msgid "Disco"
+msgstr "Disco"
+
+msgid "Lines"
+msgstr "Líneas"
+
+msgid "Per-key lighting"
+msgstr "Iluminación por tecla"
+
+msgid "Right"
+msgstr "Derecha"
+
+msgid "Left"
+msgstr "Izquierda"
+
+msgid "Up"
+msgstr "Arriba"
+
+msgid "Down"
+msgstr "Abajo"
+
+msgid "Language name"
+msgstr "Español (España)"
+
+msgid "Transport error: {detail}"
+msgstr "Error de transporte: {detail}"
+
+msgid "Could not generate session data: {detail}"
+msgstr "No se pudo generar el bloque de sesión: {detail}"
+
+msgid "The keyboard did not acknowledge command {command}."
+msgstr "El teclado no confirmó el comando {command}."
+
+msgid "Expected checksum {expected}, received {received}."
+msgstr "Suma esperada {expected}, recibida {received}."
+
+msgid "Brightness and speed must be between 0 and 16."
+msgstr "El brillo y la velocidad deben estar entre 0 y 16."
+
+msgid "LED index out of range."
+msgstr "El índice de LED está fuera de rango."
+
+msgid "Key index out of range."
+msgstr "El índice de tecla está fuera de rango."
+
+msgid "The key mapping refers to a missing macro."
+msgstr "La reasignación apunta a una macro inexistente."
+
+msgid "The delay exceeds the protocol limit."
+msgstr "La espera supera el límite del protocolo."
+
+msgid "The protocol supports up to 100 macros."
+msgstr "El protocolo admite hasta 100 macros."
+
+msgid "Too many events in a macro."
+msgstr "La macro contiene demasiados eventos."
+
+msgid "The block exceeds 255 reports."
+msgstr "El bloque supera los 255 informes."
+
+msgid "Light theme"
+msgstr "Tema claro"
+
+msgid "Dark theme"
+msgstr "Tema oscuro"
+
+msgid "Keys and macros"
+msgstr "Teclas y macros"
+
+msgid "USB keyboard"
+msgstr "Teclado USB"
+
+msgid "Ozone detected"
+msgstr "Ozone detectado"
+
+msgid "Connect a single Ozone keyboard."
+msgstr "Conecta un solo teclado Ozone."
+
+msgid "Detect again"
+msgstr "Volver a detectar"
+
+msgid "Base colour"
+msgstr "Color base"
+
+msgid "Select per-key lighting"
+msgstr "Activar iluminación por tecla"
+
+msgid "Select an LED by matrix index."
+msgstr "Selecciona un LED por su índice en la matriz."
+
+msgid "LED index"
+msgstr "Índice del LED"
+
+msgid "Use base colour"
+msgstr "Usar el color base"
+
+msgid "Block"
+msgstr "Bloquear"
+
+msgid "Sending to keyboard…"
+msgstr "Enviando al teclado…"
+
+msgid "This also replaces key mappings and macros."
+msgstr "Esto también sustituye las reasignaciones y las macros."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Send to keyboard"
+msgstr "Enviar al teclado"
+
+msgid "Profile opened."
+msgstr "Perfil abierto."
+
+msgid "Profile saved."
+msgstr "Perfil guardado."
+
+msgid "USB transport is available on Windows."
+msgstr "El transporte USB está disponible en Windows."
+
+msgid "The transfer was interrupted."
+msgstr "La transferencia se interrumpió."
+
+msgid "Keyboard preview"
+msgstr "Vista previa del teclado"
+
+msgid "Drag to select. Ctrl-click to toggle a key."
+msgstr "Arrastra para seleccionar. Ctrl y clic para añadir o quitar una tecla."
+
+msgid "Selected keys: {count}"
+msgstr "Teclas seleccionadas: {count}"
+
+msgid "Select a key on the keyboard."
+msgstr "Selecciona una tecla en el teclado."
+
+msgid "Mixed colours"
+msgstr "Colores distintos"
+
+msgid "Unify colours"
+msgstr "Igualar colores"
+
+msgid "Use the displayed colour for the whole selection."
+msgstr "Usa el color mostrado para toda la selección."
+
+msgid "Automatic layout"
+msgstr "Distribución automática"
+
+msgid "Spanish (ISO)"
+msgstr "Español (ISO)"
+
+msgid "US English (ANSI)"
+msgstr "Inglés de EE. UU. (ANSI)"
+
+msgid "Select all"
+msgstr "Seleccionar todas"
+
+msgid "Clear selection"
+msgstr "Borrar selección"
+
+msgid "Confirm transfer"
+msgstr "Confirmar envío"
+
+msgid "Enter a six-digit RGB colour."
+msgstr "Introduce un color RGB de seis dígitos."
+
+msgid "Search effects…"
+msgstr "Buscar efectos…"
+
+msgid "Set colour"
+msgstr "Elegir color"
+
+msgid "Lighting enabled"
+msgstr "Iluminación activada"
+
+msgid "Reset lighting"
+msgstr "Restablecer iluminación"
+
+msgid "RGB channels must be between 0 and 255."
+msgstr "Los canales RGB deben estar entre 0 y 255."
+
+msgid "Recent colours"
+msgstr "Colores recientes"
+
+msgid "Ported from Revenant; hardware validation on Ozone is pending."
+msgstr "Funciones portadas de Revenant, pendientes de validar en el Ozone."
+
+msgid "No new changes to send."
+msgstr "No hay cambios nuevos que enviar."
+
+msgid "Simulation validated."
+msgstr "Configuración validada en simulación."
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "The current device configuration cannot be read."
+msgstr "La lectura de la configuración activa del teclado aún no está disponible."
+
+msgid "New profile"
+msgstr "Crear perfil"
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Rename"
+msgstr "Renombrar"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Keep at least one local profile."
+msgstr "Debe quedar al menos un perfil local."
+
+msgid "Restore saved profile"
+msgstr "Restaurar perfil guardado"
+
+msgid "Local profiles"
+msgstr "Perfiles locales"
+
+msgid "Activating a local profile loads its settings without sending them."
+msgstr "Activar un perfil local carga sus ajustes en la interfaz."
+
+msgid "Delete the active local profile?"
+msgstr "¿Eliminar el perfil local activo?"
+
+msgid "Device profile storage is unverified."
+msgstr "El almacenamiento de perfiles en el dispositivo está sin verificar."
+
+msgid "Enter a different profile name."
+msgstr "Introduce otro nombre para el perfil."
+
+msgid "Enter a profile name of 1–48 characters."
+msgstr "Introduce un nombre de perfil de entre 1 y 48 caracteres."
+
+msgid "That profile name is already in use."
+msgstr "Ese nombre de perfil ya está en uso."
+
+msgid "Backend"
+msgstr "Conexión"
+
+msgid "Use USB keyboard"
+msgstr "Teclado USB"
+
+msgid "Simulated keyboard"
+msgstr "Teclado simulado"
+
+msgid "Simulation validates profiles without opening or writing to USB."
+msgstr "La simulación valida los perfiles sin abrir ni escribir en USB."
+
+msgid "Accent colour"
+msgstr "Color de acento"
+
+msgid "Pending changes"
+msgstr "Cambios pendientes"
+
+msgid "Simulation · no USB writes"
+msgstr "Simulación · sin escrituras USB"
+
+msgid "Local preview · not read from the keyboard"
+msgstr "Vista previa local · estado del teclado sin leer"
+
+msgid "Global effects"
+msgstr "Efectos globales"
+
+msgid "Motion"
+msgstr "Movimiento"
+
+msgid "Intensity"
+msgstr "Intensidad"
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Simulation"
+msgstr "Simulación"
+
+msgid "Advanced LED controls"
+msgstr "Controles LED avanzados"
+
+msgid "Lighting disabled"
+msgstr "Iluminación desactivada"
+
+msgid "Sets the intensity of the keyboard lighting."
+msgstr "Ajusta la intensidad de la iluminación del teclado."
+
+msgid "Sets the speed of the selected effect."
+msgstr "Ajusta la velocidad del efecto seleccionado."
+
+msgid "Chooses the lighting pattern."
+msgstr "Selecciona el patrón de iluminación."
+
+msgid "Uses the effect's multicolour palette."
+msgstr "Usa la paleta multicolor del efecto."
+
+msgid "Turns the lighting on or off."
+msgstr "Enciende o apaga la iluminación."
+
+msgid "Click a key to preview this effect."
+msgstr "Pulsa una tecla de la vista previa para probar el efecto."
+
+msgid "Validating preview…"
+msgstr "Validando vista previa…"
+
+msgid "Local changes pending"
+msgstr "Cambios locales pendientes"
+
+msgid "Device receipt confirmed"
+msgstr "Recepción confirmada por el teclado"
+
+msgid "Saturation and value"
+msgstr "Saturación y valor"
+
+msgid "Hue"
+msgstr "Tono"
+
+msgid "Sent"
+msgstr "Enviado"
+
+msgid "Validated"
+msgstr "Validado"
+
+msgid "Preview an effect across the keyboard."
+msgstr "Previsualiza un efecto en todo el teclado."
+
+msgid "Select individual keys and edit their colours."
+msgstr "Selecciona teclas y ajusta su color."
+
+msgid "No matching effects"
+msgstr "Sin efectos que coincidan"
+
+msgid "Active local profile"
+msgstr "Perfil local activo"
+
+msgid "Switch between profiles saved on this PC."
+msgstr "Cambia entre los perfiles guardados en este equipo."
+
+msgid "USB receipt confirmed"
+msgstr "Recepción USB confirmada"
+
+msgid "Active settings not read"
+msgstr "Ajustes activos sin lectura"
+
+msgid "The keyboard acknowledged the transfer. Active settings have not been read."
+msgstr "El teclado confirmó la recepción del envío. Sus ajustes activos siguen sin leerse."
+
+msgid "Lighting acknowledged."
+msgstr "Iluminación confirmada por el teclado."
+
+msgid "Device connection changed. Review before retrying."
+msgstr "La conexión del teclado ha cambiado. Revisa los ajustes antes de reenviar."
+
+msgid "Detecting keyboard…"
+msgstr "Detectando teclado…"
+
+msgid "Discard unsaved changes?"
+msgstr "¿Descartar los cambios sin guardar?"
+
+msgid "Switch profile"
+msgstr "Cambiar de perfil"
+
+msgid "Profile imported."
+msgstr "Perfil importado."
+
+msgid "Import profile"
+msgstr "Importar perfil"
+
+msgid "Export profile"
+msgstr "Exportar perfil"
+
+msgid "Choose the active profile"
+msgstr "Elegir perfil activo"
+
+msgid "No device readback"
+msgstr "Lectura del teclado no disponible"
+
+msgid "Letters"
+msgstr "Letras"
+
+msgid "Function keys"
+msgstr "Teclas de función"
+
+msgid "Navigation"
+msgstr "Navegación"
+
+msgid "Validate preview"
+msgstr "Validar vista previa"
+
+msgid "Validate lighting"
+msgstr "Validar iluminación"
+
+msgid "Validate profile"
+msgstr "Validar perfil"
+

@@ -1,0 +1,515 @@
+# Copy this catalog to <language-code>.po and edit only msgstr and the header.
+# Preserve named placeholders such as {detail} and {command}.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Language"
+msgstr "Language"
+
+msgid "Lighting"
+msgstr "Lighting"
+
+msgid "Effect"
+msgstr "Effect"
+
+msgid "Colour"
+msgstr "Colour"
+
+msgid "Per-key colour"
+msgstr "Per-key colour"
+
+msgid "Multicolour"
+msgstr "Multicolour"
+
+msgid "Brightness"
+msgstr "Brightness"
+
+msgid "Speed"
+msgstr "Speed"
+
+msgid "Direction"
+msgstr "Direction"
+
+msgid "Key mappings"
+msgstr "Key mappings"
+
+msgid "Macros"
+msgstr "Macros"
+
+msgid "Game mode"
+msgstr "Game mode"
+
+msgid "Profiles"
+msgstr "Profiles"
+
+msgid "Open profile"
+msgstr "Open profile"
+
+msgid "Save profile"
+msgstr "Save profile"
+
+msgid "Apply lighting"
+msgstr "Apply lighting"
+
+msgid "Apply profile"
+msgstr "Apply profile"
+
+msgid "Changes may persist after disconnecting the keyboard."
+msgstr "Changes may persist after disconnecting the keyboard."
+
+msgid "Data acknowledged by keyboard."
+msgstr "Data acknowledged by keyboard."
+
+msgid "No Ozone keyboard found."
+msgstr "No Ozone keyboard found."
+
+msgid "Static"
+msgstr "Static"
+
+msgid "Light up on press"
+msgstr "Light up on press"
+
+msgid "Go dark on press"
+msgstr "Go dark on press"
+
+msgid "Sparkle"
+msgstr "Sparkle"
+
+msgid "Rain"
+msgstr "Rain"
+
+msgid "Colours"
+msgstr "Colours"
+
+msgid "Breathing"
+msgstr "Breathing"
+
+msgid "Spectrum"
+msgstr "Spectrum"
+
+msgid "Centre wave"
+msgstr "Centre wave"
+
+msgid "Vertical wave"
+msgstr "Vertical wave"
+
+msgid "Horizontal wave"
+msgstr "Horizontal wave"
+
+msgid "Rotating"
+msgstr "Rotating"
+
+msgid "Explosion"
+msgstr "Explosion"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Ripple"
+msgstr "Ripple"
+
+msgid "Snake"
+msgstr "Snake"
+
+msgid "Pulse"
+msgstr "Pulse"
+
+msgid "Disco"
+msgstr "Disco"
+
+msgid "Lines"
+msgstr "Lines"
+
+msgid "Per-key lighting"
+msgstr "Per-key lighting"
+
+msgid "Right"
+msgstr "Right"
+
+msgid "Left"
+msgstr "Left"
+
+msgid "Up"
+msgstr "Up"
+
+msgid "Down"
+msgstr "Down"
+
+msgid "Language name"
+msgstr "English"
+
+msgid "Transport error: {detail}"
+msgstr "Transport error: {detail}"
+
+msgid "Could not generate session data: {detail}"
+msgstr "Could not generate session data: {detail}"
+
+msgid "The keyboard did not acknowledge command {command}."
+msgstr "The keyboard did not acknowledge command {command}."
+
+msgid "Expected checksum {expected}, received {received}."
+msgstr "Expected checksum {expected}, received {received}."
+
+msgid "Brightness and speed must be between 0 and 16."
+msgstr "Brightness and speed must be between 0 and 16."
+
+msgid "LED index out of range."
+msgstr "LED index out of range."
+
+msgid "Key index out of range."
+msgstr "Key index out of range."
+
+msgid "The key mapping refers to a missing macro."
+msgstr "The key mapping refers to a missing macro."
+
+msgid "The delay exceeds the protocol limit."
+msgstr "The delay exceeds the protocol limit."
+
+msgid "The protocol supports up to 100 macros."
+msgstr "The protocol supports up to 100 macros."
+
+msgid "Too many events in a macro."
+msgstr "Too many events in a macro."
+
+msgid "The block exceeds 255 reports."
+msgstr "The block exceeds 255 reports."
+
+msgid "Light theme"
+msgstr "Light theme"
+
+msgid "Dark theme"
+msgstr "Dark theme"
+
+msgid "Keys and macros"
+msgstr "Keys and macros"
+
+msgid "USB keyboard"
+msgstr "USB keyboard"
+
+msgid "Ozone detected"
+msgstr "Ozone detected"
+
+msgid "Connect a single Ozone keyboard."
+msgstr "Connect a single Ozone keyboard."
+
+msgid "Detect again"
+msgstr "Detect again"
+
+msgid "Base colour"
+msgstr "Base colour"
+
+msgid "Select per-key lighting"
+msgstr "Select per-key lighting"
+
+msgid "Select an LED by matrix index."
+msgstr "Select an LED by matrix index."
+
+msgid "LED index"
+msgstr "LED index"
+
+msgid "Use base colour"
+msgstr "Use base colour"
+
+msgid "Block"
+msgstr "Block"
+
+msgid "Sending to keyboard…"
+msgstr "Sending to keyboard…"
+
+msgid "This also replaces key mappings and macros."
+msgstr "This also replaces key mappings and macros."
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Send to keyboard"
+msgstr "Send to keyboard"
+
+msgid "Profile opened."
+msgstr "Profile opened."
+
+msgid "Profile saved."
+msgstr "Profile saved."
+
+msgid "USB transport is available on Windows."
+msgstr "USB transport is available on Windows."
+
+msgid "The transfer was interrupted."
+msgstr "The transfer was interrupted."
+
+msgid "Keyboard preview"
+msgstr "Keyboard preview"
+
+msgid "Drag to select. Ctrl-click to toggle a key."
+msgstr "Drag to select. Ctrl-click to toggle a key."
+
+msgid "Selected keys: {count}"
+msgstr "Selected keys: {count}"
+
+msgid "Select a key on the keyboard."
+msgstr "Select a key on the keyboard."
+
+msgid "Mixed colours"
+msgstr "Mixed colours"
+
+msgid "Unify colours"
+msgstr "Unify colours"
+
+msgid "Use the displayed colour for the whole selection."
+msgstr "Use the displayed colour for the whole selection."
+
+msgid "Automatic layout"
+msgstr "Automatic layout"
+
+msgid "Spanish (ISO)"
+msgstr "Spanish (ISO)"
+
+msgid "US English (ANSI)"
+msgstr "US English (ANSI)"
+
+msgid "Select all"
+msgstr "Select all"
+
+msgid "Clear selection"
+msgstr "Clear selection"
+
+msgid "Confirm transfer"
+msgstr "Confirm transfer"
+
+msgid "Enter a six-digit RGB colour."
+msgstr "Enter a six-digit RGB colour."
+
+msgid "Search effects…"
+msgstr "Search effects…"
+
+msgid "Set colour"
+msgstr "Set colour"
+
+msgid "Lighting enabled"
+msgstr "Lighting enabled"
+
+msgid "Reset lighting"
+msgstr "Reset lighting"
+
+msgid "RGB channels must be between 0 and 255."
+msgstr "RGB channels must be between 0 and 255."
+
+msgid "Recent colours"
+msgstr "Recent colours"
+
+msgid "Ported from Revenant; hardware validation on Ozone is pending."
+msgstr "Ported from Revenant; hardware validation on Ozone is pending."
+
+msgid "No new changes to send."
+msgstr "No new changes to send."
+
+msgid "Simulation validated."
+msgstr "Simulation validated."
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "The current device configuration cannot be read."
+msgstr "The current device configuration cannot be read."
+
+msgid "New profile"
+msgstr "New profile"
+
+msgid "Duplicate"
+msgstr "Duplicate"
+
+msgid "Rename"
+msgstr "Rename"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Keep at least one local profile."
+msgstr "Keep at least one local profile."
+
+msgid "Restore saved profile"
+msgstr "Restore saved profile"
+
+msgid "Local profiles"
+msgstr "Local profiles"
+
+msgid "Activating a local profile loads its settings without sending them."
+msgstr "Activating a local profile loads its settings without sending them."
+
+msgid "Delete the active local profile?"
+msgstr "Delete the active local profile?"
+
+msgid "Device profile storage is unverified."
+msgstr "Device profile storage is unverified."
+
+msgid "Enter a different profile name."
+msgstr "Enter a different profile name."
+
+msgid "Enter a profile name of 1–48 characters."
+msgstr "Enter a profile name of 1–48 characters."
+
+msgid "That profile name is already in use."
+msgstr "That profile name is already in use."
+
+msgid "Backend"
+msgstr "Backend"
+
+msgid "Use USB keyboard"
+msgstr "Use USB keyboard"
+
+msgid "Simulated keyboard"
+msgstr "Simulated keyboard"
+
+msgid "Simulation validates profiles without opening or writing to USB."
+msgstr "Simulation validates profiles without opening or writing to USB."
+
+msgid "Accent colour"
+msgstr "Accent colour"
+
+msgid "Pending changes"
+msgstr "Pending changes"
+
+msgid "Simulation · no USB writes"
+msgstr "Simulation · no USB writes"
+
+msgid "Local preview · not read from the keyboard"
+msgstr "Local preview · not read from the keyboard"
+
+msgid "Global effects"
+msgstr "Global effects"
+
+msgid "Motion"
+msgstr "Motion"
+
+msgid "Intensity"
+msgstr "Intensity"
+
+msgid "Connected"
+msgstr "Connected"
+
+msgid "Simulation"
+msgstr "Simulation"
+
+msgid "Advanced LED controls"
+msgstr "Advanced LED controls"
+
+msgid "Lighting disabled"
+msgstr "Lighting disabled"
+
+msgid "Sets the intensity of the keyboard lighting."
+msgstr "Sets the intensity of the keyboard lighting."
+
+msgid "Sets the speed of the selected effect."
+msgstr "Sets the speed of the selected effect."
+
+msgid "Chooses the lighting pattern."
+msgstr "Chooses the lighting pattern."
+
+msgid "Uses the effect's multicolour palette."
+msgstr "Uses the effect's multicolour palette."
+
+msgid "Turns the lighting on or off."
+msgstr "Turns the lighting on or off."
+
+msgid "Click a key to preview this effect."
+msgstr "Click a key to preview this effect."
+
+msgid "Validating preview…"
+msgstr "Validating preview…"
+
+msgid "Local changes pending"
+msgstr "Local changes pending"
+
+msgid "Device receipt confirmed"
+msgstr "Device receipt confirmed"
+
+msgid "Saturation and value"
+msgstr "Saturation and value"
+
+msgid "Hue"
+msgstr "Hue"
+
+msgid "Sent"
+msgstr "Sent"
+
+msgid "Validated"
+msgstr "Validated"
+
+msgid "Preview an effect across the keyboard."
+msgstr "Preview an effect across the keyboard."
+
+msgid "Select individual keys and edit their colours."
+msgstr "Select individual keys and edit their colours."
+
+msgid "No matching effects"
+msgstr "No matching effects"
+
+msgid "Active local profile"
+msgstr "Active local profile"
+
+msgid "Switch between profiles saved on this PC."
+msgstr "Switch between profiles saved on this PC."
+
+msgid "USB receipt confirmed"
+msgstr "USB receipt confirmed"
+
+msgid "Active settings not read"
+msgstr "Active settings not read"
+
+msgid "The keyboard acknowledged the transfer. Active settings have not been read."
+msgstr "The keyboard acknowledged the transfer. Active settings have not been read."
+
+msgid "Lighting acknowledged."
+msgstr "Lighting acknowledged."
+
+msgid "Device connection changed. Review before retrying."
+msgstr "Device connection changed. Review before retrying."
+
+msgid "Detecting keyboard…"
+msgstr "Detecting keyboard…"
+
+msgid "Discard unsaved changes?"
+msgstr "Discard unsaved changes?"
+
+msgid "Switch profile"
+msgstr "Switch profile"
+
+msgid "Profile imported."
+msgstr "Profile imported."
+
+msgid "Import profile"
+msgstr "Import profile"
+
+msgid "Export profile"
+msgstr "Export profile"
+
+msgid "Choose the active profile"
+msgstr "Choose the active profile"
+
+msgid "No device readback"
+msgstr "No device readback"
+
+msgid "Letters"
+msgstr "Letters"
+
+msgid "Function keys"
+msgstr "Function keys"
+
+msgid "Navigation"
+msgstr "Navigation"
+
+msgid "Validate preview"
+msgstr "Validate preview"
+
+msgid "Validate lighting"
+msgstr "Validate lighting"
+
+msgid "Validate profile"
+msgstr "Validate profile"
+

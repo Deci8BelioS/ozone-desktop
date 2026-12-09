@@ -1,0 +1,12 @@
+[package]
+name = "ozone-keyboard"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ozone-protocol = { path = "../ozone-protocol" }
+getrandom = "0.3"
+polib = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+hidapi = "2.6.4"
