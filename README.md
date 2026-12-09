@@ -49,9 +49,4 @@ cargo test --offline --locked --workspace
 
 ## Publish a release
 
-After pushing the source and workflow to GitHub, push a version tag to build, test, and publish `ozone-desktop-windows-x64.zip` in GitHub Releases.
-
-```cmd
-git tag v0.1.0
-git push origin v0.1.0
-```
+Once the workflow is on the default branch, open **Actions → Windows release → Run workflow**. Select the branch you want to release, enter a version such as `v0.1.0` in **release_tag**, and start the run. The workflow tests and builds the selected commit, creates the tag if needed, and publishes `ozone-desktop-windows-x64.zip` in GitHub Releases.

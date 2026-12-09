@@ -50,9 +50,4 @@ cargo test --offline --locked --workspace
 
 ## Publicar una versión
 
-Después de subir el código y el workflow a GitHub, sube una etiqueta de versión para compilar, ejecutar las pruebas y publicar `ozone-desktop-windows-x64.zip` en GitHub Releases.
-
-```cmd
-git tag v0.1.0
-git push origin v0.1.0
-```
+Cuando el workflow esté en la rama predeterminada, abre **Actions → Windows release → Run workflow**. Elige la rama, escribe una versión como `v0.1.0` en **release_tag** e inicia la ejecución. El workflow prueba y compila el commit seleccionado, crea la etiqueta si hace falta y publica `ozone-desktop-windows-x64.zip` en GitHub Releases.
