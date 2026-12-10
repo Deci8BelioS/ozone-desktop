@@ -5,31 +5,39 @@ use gpui::{
 };
 use std::{cell::RefCell, collections::HashMap, sync::Arc};
 
+const FACE_SIDE_INSET: f32 = 0.65;
+const FACE_BOTTOM_INSET: f32 = 1.25;
+const FACE_BORDER: f32 = 0.8;
+
 pub(super) struct KeyArt {
     pub cap: super::Cap,
     pub light: Light,
     pub selected: bool,
     pub hover: f32,
+    pub pulse: f32,
 }
 
 pub(super) struct Style {
     pub unit: f32,
     pub iso: bool,
     pub accent: u32,
+    pub caps_lock: bool,
+    pub pulse_effect: bool,
+    pub fn_legends: HashMap<&'static str, String>,
 }
 
 #[derive(Default)]
 pub(super) struct Legends {
-    lines: RefCell<HashMap<LegendKey, Arc<LineLayout>>>,
+    lines: RefCell<HashMap<String, HashMap<LegendStyle, Arc<LineLayout>>>>,
 }
 
-type LegendKey = (&'static str, u8, bool);
+type LegendStyle = (u8, bool);
 
 impl Legends {
     fn draw(
         &self,
         window: &mut Window,
-        text: &'static str,
+        text: &str,
         center: Point<Pixels>,
         size: f32,
         color: Hsla,
@@ -37,25 +45,32 @@ impl Legends {
     ) {
         let half_pixels = (size * 2.).round() as u8;
         let mut lines = self.lines.borrow_mut();
-        let line = lines.entry((text, half_pixels, bold)).or_insert_with(|| {
-            let mut family = font(".SystemUIFont");
-            if bold {
-                family = family.bold();
-            }
-            window.text_system().layout_line(
-                text,
-                px(f32::from(half_pixels) * 0.5),
-                &[TextRun {
-                    len: text.len(),
-                    font: family,
-                    color: rgb(0xffffff).into(),
-                    background_color: None,
-                    underline: None,
-                    strikethrough: None,
-                }],
-                None,
-            )
-        });
+        if !lines.contains_key(text) {
+            lines.insert(text.to_owned(), HashMap::new());
+        }
+        let line = lines
+            .get_mut(text)
+            .unwrap()
+            .entry((half_pixels, bold))
+            .or_insert_with(|| {
+                let mut family = font(".SystemUIFont");
+                if bold {
+                    family = family.bold();
+                }
+                window.text_system().layout_line(
+                    text,
+                    px(f32::from(half_pixels) * 0.5),
+                    &[TextRun {
+                        len: text.len(),
+                        font: family,
+                        color: rgb(0xffffff).into(),
+                        background_color: None,
+                        underline: None,
+                        strikethrough: None,
+                    }],
+                    None,
+                )
+            });
         let baseline = center + point(-line.width / 2., (line.ascent - line.descent) / 2.);
         for run in &line.runs {
             for glyph in &run.glyphs {
@@ -77,8 +92,16 @@ pub(super) fn paint(
     keys: &[KeyArt],
     enter: Option<(super::Cap, super::Cap)>,
     legends: &Legends,
-    Style { unit, iso, accent }: Style,
+    style: &Style,
 ) {
+    let Style {
+        unit,
+        iso,
+        accent,
+        caps_lock,
+        pulse_effect,
+        ref fn_legends,
+    } = *style;
     let at = bounds.origin;
     let w = f32::from(bounds.size.width);
     let h = f32::from(bounds.size.height);
@@ -142,13 +165,27 @@ pub(super) fn paint(
         let cap = key.cap;
         let (hue, energy) = emission(key.light);
         let plate = cap_bounds(at, cap);
-        let top = mix(0x22252c, hue, energy * 0.060 + key.hover * 0.045);
-        let bottom = mix(0x101217, hue, energy * 0.035);
+        let (top_light, bottom_light) = if pulse_effect {
+            (0.50, 0.31)
+        } else {
+            (0.060, 0.035)
+        };
+        let top = mix(
+            mix(0x22252c, hue, energy * top_light + key.hover * 0.045),
+            accent,
+            key.pulse * 0.48,
+        );
+        let bottom = mix(
+            mix(0x101217, hue, energy * bottom_light),
+            accent,
+            key.pulse * 0.24,
+        );
         let face = gradient(top, bottom);
         let rim = if key.selected {
             accent
         } else {
-            mix(mix(0x3a3f48, 0x747c88, key.hover), hue, energy * 0.37)
+            let rim = mix(mix(0x3a3f48, 0x747c88, key.hover), hue, energy * 0.37);
+            mix(rim, accent, key.pulse * 0.85)
         };
         let iso_enter = enter.filter(|_| cap.key.label == "↵");
         if let Some((upper, lower)) = iso_enter {
@@ -171,10 +208,16 @@ pub(super) fn paint(
             );
             rect(
                 window,
-                inset(plate, 0.65, 0., 0.65, 1.25),
+                inset(
+                    plate,
+                    FACE_SIDE_INSET,
+                    0.,
+                    FACE_SIDE_INSET,
+                    FACE_BOTTOM_INSET,
+                ),
                 3.5,
                 face,
-                0.8,
+                FACE_BORDER,
                 rim,
             );
         }
@@ -200,9 +243,14 @@ pub(super) fn paint(
             0xf1f6ff
         } else {
             let illuminated = mix(hue, 0xffffff, 0.38);
-            mix(0xa6aebc, illuminated, energy.sqrt())
+            mix(
+                mix(0xa6aebc, illuminated, energy.sqrt()),
+                0xffffff,
+                key.pulse,
+            )
         };
         let center = plate.center() - point(px(0.), px(1.));
+        let function_action = fn_legends.get(symbol);
         if let Some((_, lower)) = iso_enter {
             let center = at
                 + point(
@@ -210,8 +258,26 @@ pub(super) fn paint(
                     px(lower.y + lower.h - unit * 0.5),
                 );
             paint_return(window, center, unit, label_color);
+        } else if let Some(action) = function_action {
+            let separation = px((unit * 0.19).clamp(4., 11.));
+            legends.draw(
+                window,
+                symbol,
+                center - point(px(0.), separation),
+                main_size,
+                rgb(label_color).into(),
+                true,
+            );
+            legends.draw(
+                window,
+                action,
+                center + point(px(0.), separation),
+                (unit * 0.21).clamp(5.5, 11.),
+                rgb(mix(0x8e98a5, label_color, 0.70)).into(),
+                false,
+            );
         } else if let Some(shift) = (iso && unit >= 28.)
-            .then(|| super::spanish_shifted_legend(symbol).or_else(|| secondary_function(symbol)))
+            .then(|| super::spanish_shifted_legend(symbol))
             .flatten()
         {
             let separation = px((unit * 0.16).clamp(4.5, 10.));
@@ -256,6 +322,16 @@ pub(super) fn paint(
         }
     }
 
+    let led = Bounds::new(
+        at + point(px(w - 12. - 2. * unit - 4.), px(10. + 1.17 * unit)),
+        size(px(8.), px(3.)),
+    );
+    if caps_lock {
+        shadow(window, led, 1.5, 5., 1., 0x8be7b2, 0.72);
+    }
+    let led_color = if caps_lock { 0xa2f8c5 } else { 0x303743 };
+    rect(window, led, 1.5, rgb(led_color), 0., 0);
+
     let wordmark = at + point(px(w - 12. - 1.5 * unit), px(12. + unit * 3.99));
     legends.draw(
         window,
@@ -284,17 +360,27 @@ fn spanish_altgr(label: &str) -> Option<&'static str> {
     })
 }
 
-fn secondary_function(label: &str) -> Option<&'static str> {
-    Some(match label {
-        "F5" => "◀◀",
-        "F6" => "▶▶",
-        "F7" => "▶Ⅱ",
-        "F8" => "■",
-        "F9" => "+",
-        "F10" => "−",
-        "F11" => "×",
-        _ => return None,
-    })
+pub(super) fn fn_legends(
+    language: &crate::Language,
+    compact: bool,
+) -> HashMap<&'static str, String> {
+    [
+        ("F1", if compact { "Files" } else { "Explorer" }),
+        ("F2", "⌂"),
+        ("F3", if compact { "Mail" } else { "Email" }),
+        ("F4", if compact { "Audio" } else { "Music" }),
+        ("F5", "◀◀"),
+        ("F6", "▶▶"),
+        ("F7", "▶Ⅱ"),
+        ("F8", "■"),
+        ("F9", "Vol+"),
+        ("F10", "Vol−"),
+        ("F11", "Mute"),
+        ("F12", "Calc."),
+    ]
+    .into_iter()
+    .map(|(key, legend)| (key, language.translate(legend).to_owned()))
+    .collect()
 }
 
 fn paint_enter(
@@ -305,16 +391,39 @@ fn paint_enter(
     rim: u32,
     glow: u32,
 ) {
-    for (mut path, color, inset, drop) in [
-        (PathBuilder::fill(), rgba(glow).into(), -0.55, 2.25),
-        (PathBuilder::fill(), rgb(0x090b0f).into(), 0., 1.35),
-        (PathBuilder::fill(), face, 0.65, 0.),
-        (PathBuilder::stroke(px(0.8)), rgb(rim).into(), 0.65, 0.),
+    for (mut path, color, inset, top_inset, bottom_inset, drop) in [
+        (
+            PathBuilder::fill(),
+            rgba(glow).into(),
+            -0.55,
+            -0.55,
+            -0.55,
+            1.8,
+        ),
+        (PathBuilder::fill(), rgb(0x090b0f).into(), 0., 0., 0.7, 1.5),
+        (
+            PathBuilder::fill(),
+            face,
+            FACE_SIDE_INSET,
+            0.,
+            FACE_BOTTOM_INSET,
+            0.,
+        ),
+        // A path stroke is centered on its outline. Inset its centerline to
+        // keep the visible edge aligned with the inside borders of the quads.
+        (
+            PathBuilder::stroke(px(FACE_BORDER)),
+            rgb(rim).into(),
+            FACE_SIDE_INSET + FACE_BORDER / 2.,
+            FACE_BORDER / 2.,
+            FACE_BOTTOM_INSET + FACE_BORDER / 2.,
+            0.,
+        ),
     ] {
         let right = lower.x + lower.w - inset;
-        let shoulder = upper.y + upper.h - inset;
-        let top = upper.y + inset;
-        let bottom = lower.y + lower.h - inset;
+        let shoulder = upper.y + upper.h - bottom_inset;
+        let top = upper.y + top_inset;
+        let bottom = lower.y + lower.h - bottom_inset;
         let vertices = [
             (upper.x + inset, top),
             (right, top),
@@ -324,7 +433,7 @@ fn paint_enter(
             (upper.x + inset, shoulder),
         ];
         for (index, &pt) in vertices.iter().enumerate() {
-            let radius = if index == 4 { 2.25 } else { 4. };
+            let radius = if index == 4 { 1.5 } else { 3. };
             let before = super::adjacent(pt, vertices[(index + 5) % 6], radius);
             let after = super::adjacent(pt, vertices[(index + 1) % 6], radius);
             let at = |(x, y)| origin + point(px(x), px(y + drop));
@@ -345,14 +454,13 @@ fn paint_enter(
 fn paint_return(window: &mut Window, center: Point<Pixels>, unit: f32, color: u32) {
     let scale = (unit / 43.).clamp(0.65, 1.4);
     let p = |x, y| center + point(px(x * scale), px(y * scale));
-    let mut path = PathBuilder::stroke(px(1.45 * scale));
-    path.move_to(p(6., -4.));
-    path.line_to(p(6., 0.));
-    path.curve_to(p(4., 2.), p(6., 2.));
-    path.line_to(p(-6., 2.));
-    path.move_to(p(-2.5, -1.5));
-    path.line_to(p(-6., 2.));
-    path.line_to(p(-2.5, 5.5));
+    let mut path = PathBuilder::stroke(px(1.8 * scale));
+    path.move_to(p(7., -5.));
+    path.line_to(p(7., 1.));
+    path.line_to(p(-7., 1.));
+    path.move_to(p(-3., -3.));
+    path.line_to(p(-7., 1.));
+    path.line_to(p(-3., 5.));
     if let Ok(path) = path.build() {
         window.paint_path(path, rgb(color));
     }

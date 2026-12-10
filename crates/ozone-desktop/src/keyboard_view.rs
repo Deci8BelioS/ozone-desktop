@@ -185,6 +185,7 @@ fn display_key(layout: Layout, row: usize, position: usize, mut item: Key) -> Op
 #[derive(Clone, Copy)]
 struct Cap {
     key: Key,
+    modifier: Option<&'static str>,
     slot: usize,
     x: f32,
     y: f32,
@@ -216,12 +217,22 @@ fn caps(layout: Layout, unit: f32) -> Vec<Cap> {
                 let iso_top = layout == Layout::SpanishIso && key.label == "↵" && row == 2;
                 let iso_lower = layout == Layout::SpanishIso && key.label == "↵" && row == 3;
                 let lift = if iso_lower { unit * 0.1 + 4.0 } else { 0.0 };
+                let left_inset = if iso_lower { 2.0 } else { 0.0 };
                 caps.push(Cap {
                     key,
+                    modifier: match (row, position) {
+                        (4, 0) => Some("shift"),
+                        (4, 12) => Some("rightshift"),
+                        (5, 0) => Some("ctrl"),
+                        (5, 2) => Some("alt"),
+                        (5, 4) => Some("rightalt"),
+                        (5, 7) => Some("rightctrl"),
+                        _ => None,
+                    },
                     slot,
-                    x: x + 2.0,
+                    x: x + 2.0 + left_inset,
                     y: y + 2.0 - lift,
-                    w: w - 4.0,
+                    w: w - 4.0 - left_inset,
                     h: unit - 4.0 + lift,
                     label: !iso_top,
                 });
@@ -299,6 +310,11 @@ pub fn group_slots(layout: Layout, group: Group) -> BTreeSet<usize> {
 #[derive(Default)]
 pub struct Selection {
     pub slots: BTreeSet<usize>,
+    pub caps_lock: bool,
+    pub modifiers: gpui::Modifiers,
+    #[cfg(windows)]
+    pub pending_left_ctrl: bool,
+    pulses: std::collections::BTreeMap<usize, Instant>,
     drag: Option<Drag>,
     pub strike: Option<Strike>,
     hovered: Option<usize>,
@@ -323,6 +339,15 @@ impl Drag {
 }
 
 impl Selection {
+    const PRESS_FADE: std::time::Duration = std::time::Duration::from_millis(220);
+
+    fn pulse(&self, slot: usize) -> f32 {
+        self.pulses.get(&slot).map_or(0., |since| {
+            let progress = since.elapsed().as_secs_f32() / Self::PRESS_FADE.as_secs_f32();
+            (1. - progress).max(0.).powi(2)
+        })
+    }
+
     fn hover(&mut self, hit: Option<usize>) -> bool {
         if self.hovered == hit {
             return false;
@@ -335,6 +360,10 @@ impl Selection {
     pub fn animating(&self) -> bool {
         self.hover_transition
             .is_some_and(|(_, since)| since.elapsed() < crate::design::TRANSITION)
+            || self
+                .pulses
+                .values()
+                .any(|since| since.elapsed() < Self::PRESS_FADE)
     }
 
     pub fn select(&mut self, slot: usize) {
@@ -367,6 +396,125 @@ impl Selection {
     }
 }
 
+pub fn physical_press(
+    geometry: &Geometry,
+    selection: &mut Selection,
+    draft: &Draft,
+    key: &str,
+) -> bool {
+    let key = key.to_lowercase();
+    let mut keys = geometry.caps.iter().copied().filter(|cap| cap.label);
+    let cap = keys
+        .clone()
+        .find(|cap| input_label(*cap).eq_ignore_ascii_case(&key))
+        .or_else(|| {
+            if geometry.layout != Layout::SpanishIso {
+                return None;
+            }
+            keys.find(|cap| spanish_shifted_legend(input_label(*cap)) == Some(key.as_str()))
+        });
+    let Some(cap) = cap else {
+        return false;
+    };
+    let now = Instant::now();
+    selection.pulses.insert(cap.slot, now);
+    if preview_effects::reactive(draft.effect)
+        && !selection
+            .strike
+            .is_some_and(|strike| strike.released.is_none())
+    {
+        let unit = geometry.unit;
+        selection.strike = Some(Strike {
+            position: (
+                (cap.x + cap.w * 0.5) / (unit * 18.5 + 24.),
+                (cap.y + cap.h * 0.5) / (unit * 6.8 + 24.),
+            ),
+            slot: cap.slot,
+            started: now,
+            released: Some(now),
+        });
+    }
+    true
+}
+
+fn input_label(cap: Cap) -> &'static str {
+    if let Some(modifier) = cap.modifier {
+        return modifier;
+    }
+    match cap.key.label {
+        "↵" => "enter",
+        "←" if cap.w > cap.h * 1.5 => "backspace",
+        "←" => "left",
+        "↓" => "down",
+        "→" => "right",
+        "↑" => "up",
+        "Esc" => "escape",
+        "Bloq" | "Caps" => "capslock",
+        "Espacio" => "space",
+        "Menú" => "menu",
+        "Ins" => "insert",
+        "Ini" => "home",
+        "Fin" => "end",
+        "Supr" | "Del" => "delete",
+        "ReP" | "PgUp" => "pageup",
+        "AvP" | "PgDn" => "pagedown",
+        "Prt" => "printscreen",
+        "Scr" => "scrolllock",
+        "Pau" => "pause",
+        "< >" => "<",
+        "Ñ" => "ñ",
+        "Ç" => "ç",
+        label => label,
+    }
+}
+
+pub fn modifier_side(key: &'static str) -> &'static str {
+    #[cfg(windows)]
+    {
+        #[link(name = "user32")]
+        extern "system" {
+            fn GetKeyState(key: i32) -> i16;
+        }
+
+        let (virtual_key, right) = match key {
+            "shift" => (0xa1, "rightshift"), // VK_RSHIFT
+            "ctrl" => (0xa3, "rightctrl"),   // VK_RCONTROL
+            "alt" => (0xa5, "rightalt"),     // VK_RMENU
+            _ => return key,
+        };
+        // The high bit reflects the key state for this thread's input queue.
+        if unsafe { GetKeyState(virtual_key) } < 0 {
+            return right;
+        }
+    }
+    key
+}
+
+#[cfg(windows)]
+pub const WINDOWS_PREVIEW_KEYS: [(i32, &str); 4] = [
+    (0xa5, "rightalt"),    // VK_RMENU
+    (0x2c, "printscreen"), // VK_SNAPSHOT
+    (0x91, "scrolllock"),  // VK_SCROLL
+    (0x13, "pause"),       // VK_PAUSE
+];
+
+#[cfg(windows)]
+pub fn windows_key_pressed(virtual_key: i32) -> bool {
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetAsyncKeyState(key: i32) -> i16;
+    }
+
+    // The high bit reports whether the key is currently held.
+    unsafe { GetAsyncKeyState(virtual_key) < 0 }
+}
+
+#[cfg(windows)]
+pub fn right_alt_pressed() -> bool {
+    const VK_RMENU: i32 = 0xa5;
+    windows_key_pressed(VK_RMENU)
+}
+
 pub fn view(
     draft: &Draft,
     current: &Selection,
@@ -374,6 +522,7 @@ pub fn view(
     editing: bool,
     accent: u32,
     elapsed: f32,
+    language: &crate::Language,
     cx: &mut Context<crate::Desktop>,
 ) -> impl IntoElement {
     let origin = Rc::new(Cell::new(point(px(0.), px(0.))));
@@ -387,6 +536,7 @@ pub fn view(
     let reaction_caps = geometry.caps.clone();
     let width = unit * 18.5 + 24.0;
     let height = unit * 6.8 + 24.0;
+    let caps_lock = current.caps_lock;
     let iso_enter = if geometry.layout == Layout::SpanishIso {
         let mut halves = geometry
             .caps
@@ -439,11 +589,20 @@ pub fn view(
                 light,
                 selected,
                 hover,
+                pulse: current.pulse(cap.slot),
             }
         })
         .collect();
     let legends = geometry.legends.clone();
     let iso = geometry.layout == Layout::SpanishIso;
+    let style = art::Style {
+        unit,
+        iso,
+        accent,
+        caps_lock,
+        pulse_effect: draft.effect == ozone_keyboard::Effect::Pulse,
+        fn_legends: art::fn_legends(language, unit < 30.),
+    };
     let mut board = div()
         .relative()
         .flex_shrink_0()
@@ -454,14 +613,7 @@ pub fn view(
             canvas(
                 move |bounds, _, _| measure.set(bounds.origin),
                 move |bounds, _, window, _| {
-                    art::paint(
-                        window,
-                        bounds,
-                        &keys,
-                        iso_enter,
-                        &legends,
-                        art::Style { unit, iso, accent },
-                    )
+                    art::paint(window, bounds, &keys, iso_enter, &legends, &style)
                 },
             )
             .absolute()
@@ -510,7 +662,6 @@ pub fn view(
         .id("keyboard-canvas")
         .focusable()
         .tab_stop(true)
-        .focus(move |style| style.border_1().border_color(rgb(accent)))
         .on_key_down(
             cx.listener(move |this, event: &gpui::KeyDownEvent, window, cx| {
                 if !editing || this.busy || this.confirm.is_some() {
@@ -643,10 +794,50 @@ mod tests {
         assert_eq!(halves.len(), 2);
         assert!((halves[0].y + halves[0].h - halves[1].y).abs() < 0.01);
         let plus = geometry.iter().find(|cap| cap.key.label == "+").unwrap();
+        let grave = geometry.iter().find(|cap| cap.key.label == "\x60").unwrap();
+        assert_eq!((plus.w, plus.h), (grave.w, grave.h));
         assert_eq!((halves[0].y, halves[0].h), (plus.y, plus.h));
+        assert!((halves[0].x - (plus.x + plus.w) - 4.0).abs() < 0.01);
+        let cedilla = geometry.iter().find(|cap| cap.key.label == "Ç").unwrap();
+        assert!((halves[1].x - (cedilla.x + cedilla.w) - 6.0).abs() < 0.01);
+        assert!((halves[1].y + halves[1].h - cedilla.y - cedilla.h).abs() < 0.01);
         assert!((halves[0].x + halves[0].w - halves[1].x - halves[1].w).abs() < 0.01);
         assert_eq!(label(110, Layout::SpanishIso), Some("Ç"));
         assert_eq!(label(111, Layout::SpanishIso), Some("< >"));
+    }
+
+    #[test]
+    fn physical_key_names_distinguish_backspace_left_and_iso_enter() {
+        let geometry = caps(Layout::SpanishIso, 36.);
+        for key in ["backspace", "left", "enter"] {
+            assert_eq!(
+                geometry
+                    .iter()
+                    .filter(|&&cap| cap.label && input_label(cap).eq_ignore_ascii_case(key))
+                    .count(),
+                1,
+                "{key}",
+            );
+        }
+    }
+
+    #[test]
+    fn right_modifiers_target_distinct_caps() {
+        let geometry = caps(Layout::SpanishIso, 36.);
+        for (left, right) in [
+            ("shift", "rightshift"),
+            ("ctrl", "rightctrl"),
+            ("alt", "rightalt"),
+        ] {
+            let cap = |key| {
+                geometry
+                    .iter()
+                    .find(|&&cap| input_label(cap) == key)
+                    .unwrap()
+            };
+            assert_ne!(cap(left).slot, cap(right).slot);
+            assert!(cap(right).x > cap(left).x);
+        }
     }
 
     #[test]

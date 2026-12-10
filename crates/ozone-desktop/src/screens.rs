@@ -234,6 +234,7 @@ impl Desktop {
                         per_key,
                         p.accent,
                         elapsed,
+                        l,
                         cx,
                     )),
             )
@@ -1083,7 +1084,19 @@ impl Desktop {
                                     .flex()
                                     .flex_col()
                                     .min_w_0()
-                                    .child(div().text_sm().font_semibold().child("ozone"))
+                                    .child(
+                                        div()
+                                            .flex()
+                                            .items_center()
+                                            .gap_2()
+                                            .child(div().text_sm().font_semibold().child("ozone"))
+                                            .child(
+                                                div()
+                                                    .text_xs()
+                                                    .text_color(rgb(p.muted))
+                                                    .child(concat!("v", env!("CARGO_PKG_VERSION"))),
+                                            ),
+                                    )
                                     .child(
                                         div()
                                             .text_xs()

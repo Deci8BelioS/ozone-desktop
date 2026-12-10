@@ -70,6 +70,7 @@ pub fn sample(
         Effect::Rotating => (((y - 0.48) * 0.43).atan2(x - 0.5) / TAU) * sign - time,
         Effect::Rain => y * sign - time + noise(((x * 19.).round() as u32) + 71),
         Effect::CenterWave => (x - 0.5).hypot((y - 0.48) * 0.43) * 3.8 - time,
+        Effect::Pulse => ((x - 0.5).abs() - time * (0.7 / 3.)) * 2.,
         Effect::Lines => axis * sign * 2.5 - time,
         _ => x - time,
     };
@@ -89,11 +90,12 @@ pub fn sample(
         Effect::HorizontalWave | Effect::VerticalWave | Effect::Rotating => {
             0.12 + 0.88 * wave(phase).powi(2)
         }
-        Effect::CenterWave => 0.07 + 0.93 * wave(phase).powi(5),
+        Effect::CenterWave if draft.rainbow => 1.,
+        Effect::CenterWave => 0.65 + 0.35 * wave(phase),
         Effect::Breathing => 0.025 + 0.975 * wave(time * 0.34 + 0.5).powf(1.7),
         Effect::Pulse => {
-            let phase = x - time * 0.7;
-            0.06 + 0.94 * wave(phase).powi(10)
+            let wave_y = 0.49 + 0.36 * (phase * TAU).sin();
+            band(y, wave_y, 0.16)
         }
         Effect::Rain => 0.05 + 0.95 * wave(phase).powi(10),
         Effect::Sparkle => twinkle(slot as u32, time),
@@ -114,13 +116,10 @@ pub fn sample(
         }
         Effect::Snake => {
             let row = (y * 6.4).floor();
-            let travel =
-                (row + if (row as u32).is_multiple_of(2) {
-                    x
-                } else {
-                    1. - x
-                }) / 6.;
-            0.05 + 0.95 * wave(travel - time * 0.53).powi(18)
+            let behind_head = (time * 2.4 - (row + x)).rem_euclid(6.);
+            let head = smooth((behind_head / 0.055).min(1.));
+            let tail = 1. - smooth((behind_head / 0.42).min(1.));
+            head * tail
         }
         Effect::Lines => 0.07 + 0.93 * wave(phase).powi(11),
     };
@@ -130,6 +129,7 @@ pub fn sample(
         Effect::HorizontalWave | Effect::VerticalWave | Effect::CenterWave | Effect::Rotating => {
             phase * 0.64
         }
+        Effect::Pulse => phase * 0.42,
         Effect::Breathing => (x.clamp(0., 0.999) * 6.).floor() / 6.,
         _ => key_hue(slot),
     };
@@ -184,16 +184,52 @@ mod tests {
     use super::*;
 
     #[test]
-    fn pulse_travels_across_the_keyboard_without_a_strike() {
+    fn pulse_draws_a_sine_wave_that_moves_outward() {
         let draft = Draft {
             effect: Effect::Pulse,
             ..Draft::default()
         };
-        let left = |time| sample(&draft, 1, (0.20, 0.3), time, None).strength;
-        let right = |time| sample(&draft, 2, (0.70, 0.3), time, None).strength;
+        let intensity = |x, y, time| sample(&draft, 1, (x, y), time, None).strength;
         assert!(animated(&draft, None));
-        assert!(left(0.20 / 0.7) > right(0.20 / 0.7));
-        assert!(right(0.70 / 0.7) > left(0.70 / 0.7));
+        assert!(intensity(0.5, 0.49, 0.) > intensity(0.5, 0.85, 0.));
+        assert!(intensity(0.625, 0.85, 0.) > intensity(0.5, 0.85, 0.));
+        let later = 0.125 / (0.7 / 3.);
+        assert!(intensity(0.75, 0.85, later) > intensity(0.625, 0.85, later));
+        assert_eq!(intensity(0.375, 0.72, later), intensity(0.625, 0.72, later));
+    }
+
+    #[test]
+    fn snake_moves_right_on_each_row_and_wraps_with_a_short_tail() {
+        let draft = Draft {
+            effect: Effect::Snake,
+            ..Draft::default()
+        };
+        let intensity = |x, y, head: f32| sample(&draft, 1, (x, y), head / 2.4, None).strength;
+        for (row, y) in [(0., 0.1), (1., 0.25)] {
+            assert!(intensity(0.15, y, row + 0.22) > intensity(0.65, y, row + 0.22));
+            assert!(intensity(0.65, y, row + 0.72) > intensity(0.15, y, row + 0.72));
+        }
+        assert!(intensity(0.95, 0.1, 1.13) > 0.);
+        assert!(intensity(0.06, 0.25, 1.13) > 0.);
+        assert_eq!(intensity(0.5, 0.25, 1.13), 0.);
+        assert!(intensity(0.95, 0.9, 0.13) > 0.);
+    }
+
+    #[test]
+    fn center_wave_moves_color_without_dimming_rainbow_keys() {
+        let draft = Draft {
+            effect: Effect::CenterWave,
+            rainbow: true,
+            ..Draft::default()
+        };
+        let center = sample(&draft, 1, (0.5, 0.48), 0., None);
+        let edge = sample(&draft, 2, (0.1, 0.48), 0., None);
+        let later = sample(&draft, 2, (0.1, 0.48), 0.3, None);
+        assert!(center.strength > 0.);
+        assert_eq!(center.strength, edge.strength);
+        assert_eq!(edge.strength, later.strength);
+        assert_ne!(center.rgb, edge.rgb);
+        assert_ne!(edge.rgb, later.rgb);
     }
 
     #[test]

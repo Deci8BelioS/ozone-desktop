@@ -133,6 +133,8 @@ struct Desktop {
     colour_drag: Option<colour_plane::Channel>,
     preview_phase: f32,
     previous_preview_frame: Option<Instant>,
+    #[cfg(windows)]
+    windows_keys_watch: Option<gpui::Task<()>>,
     last_window_motion: Instant,
     waiting_for_window: bool,
     rgb_inputs: [Entity<InputState>; 3],
@@ -308,6 +310,8 @@ impl Desktop {
             colour_drag: None,
             preview_phase: 0.,
             previous_preview_frame: None,
+            #[cfg(windows)]
+            windows_keys_watch: None,
             last_window_motion: Instant::now(),
             waiting_for_window: false,
             rgb_inputs,
@@ -994,6 +998,50 @@ impl Desktop {
     }
 }
 
+#[cfg(windows)]
+impl Desktop {
+    fn watch_windows_keys(&mut self, active: bool, window: &Window, cx: &mut Context<Self>) {
+        if !active {
+            self.windows_keys_watch = None;
+            return;
+        }
+        if self.windows_keys_watch.is_some() {
+            return;
+        }
+
+        // GPUI's Windows event path can omit these key presses.
+        let executor = cx.background_executor().clone();
+        let keys = keyboard_view::WINDOWS_PREVIEW_KEYS;
+        let mut previous = keys.map(|(code, _)| keyboard_view::windows_key_pressed(code));
+        self.windows_keys_watch = Some(cx.spawn_in(window, async move |view, cx| loop {
+            executor.timer(Duration::from_millis(12)).await;
+            let result = view.update_in(cx, |this, window, cx| {
+                let active = window.is_window_active();
+                for ((code, key), was_pressed) in keys.into_iter().zip(&mut previous) {
+                    let pressed = active && keyboard_view::windows_key_pressed(code);
+                    if pressed && !*was_pressed && this.confirm.is_none() {
+                        if key == "rightalt" {
+                            this.selection.pending_left_ctrl = false;
+                        }
+                        if keyboard_view::physical_press(
+                            &this.geometry,
+                            &mut this.selection,
+                            &this.draft,
+                            key,
+                        ) {
+                            cx.notify();
+                        }
+                    }
+                    *was_pressed = pressed;
+                }
+            });
+            if result.is_err() {
+                break;
+            }
+        }));
+    }
+}
+
 impl Render for Desktop {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = Palette::new(self.dark, self.library.settings.accent);
@@ -1014,8 +1062,12 @@ impl Render for Desktop {
             };
         let unit = (available / 18.5).clamp(20.0, 62.0);
         self.geometry.refresh(self.layout(), unit);
+        self.selection.caps_lock = window.capslock().on;
+        self.selection.modifiers = window.modifiers();
         let animated = lighting && preview_effects::animated(&self.draft, self.selection.strike);
         let active = window.is_window_active() && !self.waiting_for_window;
+        #[cfg(windows)]
+        self.watch_windows_keys(lighting && window.is_window_active(), window, cx);
         if lighting && active && (animated || self.selection.animating()) {
             window.request_animation_frame();
         }
@@ -1054,6 +1106,87 @@ impl Render for Desktop {
             .flex()
             .bg(rgb(p.background))
             .text_color(rgb(p.text))
+            .when(lighting, |root| {
+                root.capture_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, _, cx| {
+                    if !event.is_held
+                        && this.confirm.is_none()
+                        && keyboard_view::physical_press(
+                            &this.geometry,
+                            &mut this.selection,
+                            &this.draft,
+                            &event.keystroke.key,
+                        )
+                    {
+                        cx.notify();
+                    }
+                }))
+                .on_modifiers_changed(cx.listener(
+                    |this, event: &gpui::ModifiersChangedEvent, window, cx| {
+                        let old = this.selection.modifiers;
+                        let new = event.modifiers;
+                        let caps_changed = this.selection.caps_lock != event.capslock.on;
+                        this.selection.caps_lock = event.capslock.on;
+                        this.selection.modifiers = new;
+                        if this.confirm.is_some() {
+                            return;
+                        }
+                        for (pressed, key) in [
+                            (new.shift && !old.shift, "shift"),
+                            (new.control && !old.control, "ctrl"),
+                            (new.alt && !old.alt, "alt"),
+                            (new.platform && !old.platform, "win"),
+                            (caps_changed, "capslock"),
+                        ] {
+                            if pressed {
+                                let key = keyboard_view::modifier_side(key);
+                                #[cfg(windows)]
+                                {
+                                    if key == "rightalt"
+                                        || (key == "alt" && keyboard_view::right_alt_pressed())
+                                    {
+                                        this.selection.pending_left_ctrl = false;
+                                        continue;
+                                    }
+                                    // Windows can send a synthetic left Ctrl before AltGr.
+                                    if key == "ctrl" {
+                                        this.selection.pending_left_ctrl = true;
+                                        let desktop = cx.entity().downgrade();
+                                        window.on_next_frame(move |_, cx| {
+                                            let _ = desktop.update(cx, |this, cx| {
+                                                if std::mem::take(
+                                                    &mut this.selection.pending_left_ctrl,
+                                                ) && !keyboard_view::right_alt_pressed()
+                                                    && this.confirm.is_none()
+                                                    && matches!(
+                                                        this.page,
+                                                        Page::Lighting | Page::PerKey
+                                                    )
+                                                    && keyboard_view::physical_press(
+                                                        &this.geometry,
+                                                        &mut this.selection,
+                                                        &this.draft,
+                                                        "ctrl",
+                                                    )
+                                                {
+                                                    cx.notify();
+                                                }
+                                            });
+                                        });
+                                        continue;
+                                    }
+                                }
+                                keyboard_view::physical_press(
+                                    &this.geometry,
+                                    &mut this.selection,
+                                    &this.draft,
+                                    key,
+                                );
+                            }
+                        }
+                        cx.notify();
+                    },
+                ))
+            })
             .child(self.sidebar(cx))
             .child(
                 div()

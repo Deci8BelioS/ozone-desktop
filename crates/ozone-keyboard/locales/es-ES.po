@@ -513,3 +513,33 @@ msgstr "Validar iluminación"
 msgid "Validate profile"
 msgstr "Validar perfil"
 
+msgid "Files"
+msgstr "Arch."
+
+msgid "Explorer"
+msgstr "Explor."
+
+msgid "Mail"
+msgstr "Buzón"
+
+msgid "Email"
+msgstr "Correo"
+
+msgid "Audio"
+msgstr "Mús."
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Vol+"
+msgstr "Vol+"
+
+msgid "Vol−"
+msgstr "Vol−"
+
+msgid "Mute"
+msgstr "Sil."
+
+msgid "Calc."
+msgstr "Calc."
+
